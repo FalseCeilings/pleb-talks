@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banality inspection</title>
+<meta name="claude:search" content="A satirical self-inspection scorecard for LinkedIn videos and posts. Posters tick the tropes their own post commits, such as the pinched tiny microphone or the pointless car monologue, and it issues a letter grade from A to F with a list of violations. The ticks are stored in the link, so the graded card can be shared. Looks like a municipal inspection notice. Also a LinkedIn cringe checklist or bingo card.">
+<meta name="description" content="A self-inspection form for your LinkedIn post. Tick the offences, collect your grade.">
+<meta property="og:title" content="Banality inspection">
+<meta property="og:description" content="A self-inspection form for your LinkedIn post. Tick the offences, collect your grade.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* Plan: a municipal inspection notice. Civic display type, form-grey paper, one stamp colour that carries the grade. Single column, summary card first, checklist below. */
+:root{--paper:#e9ece6;--sheet:#f7f8f4;--ink:#1b2320;--muted:#5d6963;--rule:#b9c1ba;--stamp:#b3261e;--ok:#2f6b3f;--warn:#9a6200;
+--display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#121715;--sheet:#1a211e;--ink:#e6ebe6;--muted:#9aa69f;--rule:#39443f;--stamp:#ff6b5e;--ok:#6fc487;--warn:#e0a84a}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#121715;--sheet:#1a211e;--ink:#e6ebe6;--muted:#9aa69f;--rule:#39443f;--stamp:#ff6b5e;--ok:#6fc487;--warn:#e0a84a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--body)}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:20px}
+button{font:600 14px var(--mono);color:var(--ink);background:transparent;border:1.5px solid var(--ink);padding:9px 12px;cursor:pointer;border-radius:2px}
+button:hover{background:var(--ink);color:var(--sheet)}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.notice{background:var(--sheet);border:2px solid var(--ink);padding:16px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
+h1{font:900 clamp(40px,11vw,64px)/.92 var(--display);text-transform:uppercase;margin:0;text-wrap:balance}
+.result{display:flex;gap:16px;align-items:center;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:14px 0}
+.grade{flex:none;width:96px;height:96px;display:grid;place-items:center;font:900 76px/1 var(--display);color:var(--g,var(--ok));border:5px solid var(--g,var(--ok));border-radius:50%;transform:rotate(-8deg);transition:color .2s,border-color .2s}
+.verdict{font:700 30px/1 var(--display);text-transform:uppercase;margin:0 0 6px;color:var(--g,var(--ok))}
+.tally{font:400 14px var(--mono);margin:0;font-variant-numeric:tabular-nums}
+.cited{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.cited li{display:flex;gap:10px;align-items:baseline}
+.cited li::before{content:"\2715";color:var(--stamp);font:600 13px var(--mono)}
+.cited .none{color:var(--muted)}
+.cited .none::before{content:""}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+#fallback{width:100%;min-height:90px;font:13px var(--mono);background:var(--paper);color:var(--ink);border:1px solid var(--rule);padding:8px}
+</style>
+<section class="notice" aria-live="polite">
+  <p class="eyebrow">Self-inspection form</p>
+  <h1>Banality inspection</h1>
+  <p style="margin:0">Someone thought your post deserved a second look. Tick every offence it commits and collect your grade. Be honest; you were there.</p>
+  <div class="result" id="result">
+    <div class="grade" id="grade" aria-hidden="true">A</div>
+    <div>
+      <p class="verdict" id="verdict">Clean. Suspiciously clean.</p>
+      <p class="tally" id="tally">0 violations, 0 points</p>
+    </div>
+  </div>
+  <ul class="cited" id="cited"><li class="none">Nothing confessed yet. Tick every offence your post commits.</li></ul>
+  <div class="actions">
+    <button type="button" id="copyText">Copy my verdict</button>
+    <button type="button" id="copyLink">Copy link to my result</button>
+    <button type="button" id="clear">Clear all</button>
+  </div>
+  <p class="hint" id="hint">Nothing you tick is sent anywhere. Your result lives in the link, so you can share it if you dare.</p>
+  <textarea id="fallback" readonly hidden aria-label="Verdict text to copy"></textarea>
+</section>
+
+<style>
+.code h2{font:700 26px/1 var(--display);text-transform:uppercase;margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.code h2 span{font:400 13px var(--mono);color:var(--muted);text-transform:none}
+.code{display:flex;flex-direction:column;gap:18px}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--rule);cursor:pointer}
+.row input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--stamp)}
+.row .t{flex:1;min-width:0}
+.row .p{flex:none;font:400 13px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+.row:has(input:checked) .t{font-weight:600}
+.row:has(input:checked) .p{color:var(--stamp)}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px}
+</style>
+<section class="code" id="code" aria-label="Schedule of offences"></section>
+
+<footer>Self-assessed and issued in good humour. No inspector will call. Grades: A is 0 points, B is 1 to 4, C is 5 to 9, D is 10 to 16, F is 17 or more. There is no appeals process. AI used unapologetically.</footer>
+</main>
+
+<script>
+// Order is the link format. Append new offences to the END of the last group only via a new group, never reorder or delete, or old links will decode wrongly.
+const DATA=[
+["Props and staging",[
+["Tiny mic pinched between two fingers",3],
+["Filmed while driving, for no reason",3],
+["Walking and talking, slightly out of breath",2],
+["Podcast mic and headphones, no guest in sight",3],
+["Whiteboard in shot with nothing useful on it",1],
+["Conference floor, lanyard prominent",1],
+["Answering an interviewer who does not exist",3],
+["Bookshelf arranged for credibility",1],
+["Crying to camera",3],
+["Playing every character in your own skit",3]]],
+["Openers",[
+["\u201cStop scrolling\u201d",2],
+["\u201cNobody is talking about this\u201d (everybody is)",2],
+["\u201cUnpopular opinion\u201d followed by a popular opinion",2],
+["\u201cI wasn\u2019t going to post this, but\u2026\u201d",2],
+["Fake candid start, caught mid-thought",2],
+["Cliffhanger first line built for the \u201csee more\u201d cut",1],
+["Opens with a rhetorical question",1]]],
+["Content",[
+["A statistic with no source",3],
+["\u201cStudies show\u201d with no study",3],
+["\u201cAI will change everything\u201d with no specifics",2],
+["Childhood or parenting anecdote bent into a B2B lesson",2],
+["Humblebrag dressed up as vulnerability",2],
+["Recycled Jobs, Bezos or Buffett quote",1],
+["\u201cHere are 3 things\u201d where all three are the same thing",1],
+["A conversation that clearly never happened",3],
+["A wise small child delivers a workplace lesson",3],
+["Wedding, funeral or proposal pivots to sales advice",3],
+["Vulnerability that ends in a course pitch",3],
+["Wake-up time presented as a credential",2],
+["\u201cHumbled\u201d, \u201cthrilled\u201d or \u201cproud to announce\u201d",1],
+["\u201cIt\u2019s not X, it\u2019s Y\u201d",1],
+["One sentence per line, like a poem",1],
+["Row of checkmarks or emoji bullets",1],
+["Hiring story in which the poster is the hero",2]]],
+["Editing",[
+["One-word-at-a-time bouncing captions",2],
+["Jump cut every two seconds",1],
+["Dramatic zoom on the \u201cinsight\u201d",1],
+["Stock b-roll of skylines or handshakes",1],
+["Emoji popping up to tell you how to feel",1],
+["Shocked face on the cover frame",1],
+["Spectacle footage unrelated to the caption",2]]],
+["The close",[
+["\u201cAgree?\u201d",2],
+["\u201cComment WORD and I\u2019ll send you the guide\u201d",3],
+["\u201cFollow for more\u201d",1],
+["\u201cThoughts?\u201d after stating no thought",2],
+["Dares you to share it (\u201cmost people won\u2019t\u201d)",1]]]
+];
+const TIERS=[[17,"F","Peak banality","--stamp"],[10,"D","Algorithm bait","--stamp"],[5,"C","Seasoned with clich\u00e9","--warn"],[1,"B","Tolerable","--warn"],[0,"A","Clean. Suspiciously clean.","--ok"]];
+const items=[];
+const $=id=>document.getElementById(id);
+const code=$("code");
+DATA.forEach(([cat,list])=>{
+  const sec=document.createElement("div");
+  const h=document.createElement("h2");h.textContent=cat;
+  const count=document.createElement("span");h.appendChild(count);
+  const rows=document.createElement("div");rows.className="rows";
+  const group=[];
+  list.forEach(([t,p])=>{
+    const i=items.length,lab=document.createElement("label");lab.className="row";
+    const cb=document.createElement("input");cb.type="checkbox";cb.id="c"+i;
+    const tx=document.createElement("span");tx.className="t";tx.textContent=t;
+    const pt=document.createElement("span");pt.className="p";pt.textContent=p+(p===1?" pt":" pts");
+    lab.append(cb,tx,pt);rows.appendChild(lab);
+    const it={cat,t,p,cb};items.push(it);group.push(it);
+    cb.addEventListener("change",()=>render(true));
+  });
+  sec.append(h,rows);code.appendChild(sec);
+  sec._count=count;sec._group=group;
+});
+function enc(){let s="";for(let i=0;i<items.length;i+=4){let n=0;for(let j=0;j<4;j++)if(items[i+j]&&items[i+j].cb.checked)n|=1<<j;s+=n.toString(16)}return s.replace(/0+$/,"")}
+function dec(s){items.forEach((it,i)=>{const n=parseInt(s[i>>2]||"0",16)||0;it.cb.checked=!!((n>>(i&3))&1)})}
+function fromHash(){const m=/^#v1-([0-9a-f]*)$/.exec(location.hash);if(m){dec(m[1]);return true}return false}
+function summary(){
+  const on=items.filter(it=>it.cb.checked),pts=on.reduce((a,it)=>a+it.p,0);
+  const tier=TIERS.find(t=>pts>=t[0]);
+  return {on,pts,tier,tally:on.length+(on.length===1?" violation, ":" violations, ")+pts+(pts===1?" point":" points")};
+}
+function render(push){
+  const s=summary();
+  $("grade").textContent=s.tier[1];$("verdict").textContent=s.tier[2];$("tally").textContent=s.tally;
+  $("result").style.setProperty("--g","var("+s.tier[3]+")");
+  const ul=$("cited");ul.textContent="";
+  if(!s.on.length){const li=document.createElement("li");li.className="none";li.textContent="Nothing confessed yet. Tick every offence your post commits.";ul.appendChild(li)}
+  s.on.forEach(it=>{const li=document.createElement("li");li.textContent=it.t;ul.appendChild(li)});
+  [...code.children].forEach(sec=>{const n=sec._group.filter(it=>it.cb.checked).length;sec._count.textContent=n?n+" cited":""});
+  if(push){const e=enc(),want=e?"v1-"+e:"";
+    if(location.hash.slice(1)!==want){try{if(want)location.hash=want;else history.replaceState(null,"",location.pathname+location.search)}catch(_){}}}
+  $("fallback").hidden=true;
+}
+function verdictText(){
+  const s=summary();
+  let t="I put my post through the Banality inspection: grade "+s.tier[1]+" ("+s.tier[2]+"). "+s.tally+".";
+  if(s.on.length)t+="\nSelf-cited for: "+s.on.map(it=>it.t).join("; ")+".";
+  return t;
+}
+function copy(text,btn){
+  const label=btn.textContent;
+  const fail=()=>{const f=$("fallback");f.value=text;f.hidden=false;f.focus();f.select()};
+  try{navigator.clipboard.writeText(text).then(()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent=label,1400)},fail)}catch(_){fail()}
+}
+let framed=true;try{framed=self!==top}catch(_){}
+if(framed){$("copyLink").hidden=true;$("hint").textContent="Nothing you tick is sent anywhere. Use Copy my verdict if you want to share your grade."}
+$("copyText").addEventListener("click",e=>copy(verdictText(),e.currentTarget));
+$("copyLink").addEventListener("click",e=>copy(location.href,e.currentTarget));
+$("clear").addEventListener("click",()=>{items.forEach(it=>it.cb.checked=false);render(true)});
+addEventListener("hashchange",()=>{if(fromHash()||!location.hash){if(!location.hash)dec("");render(false)}});
+addEventListener("claude:export",e=>e.detail.setRows("#code",items.map(it=>({Category:it.cat,Offence:it.t,Points:String(it.p),Cited:it.cb.checked?"yes":"no"}))));
+function start(d){if(!fromHash()&&d&&typeof d.h==="string")dec(d.h);render(false)}
+const hot=window.claude&&window.claude.hot;
+if(hot){hot.snapshot(()=>({h:enc()}));if(hot.ready)hot.ready(start);else start(hot.data||{})}else start({});
+</script>
+</body>
+</html>
